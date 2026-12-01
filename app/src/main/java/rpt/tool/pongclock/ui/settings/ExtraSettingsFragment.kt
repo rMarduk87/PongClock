@@ -100,6 +100,30 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             updateSwitches()
             applyTheme()
         }
+
+        binding.switchZenMode.setOnCheckedChangeListener { _, isChecked ->
+            if (_binding == null) return@setOnCheckedChangeListener
+            if (isChecked) {
+                disableAll()
+                SharedPreferencesManager.zenMode = 1
+            } else {
+                SharedPreferencesManager.zenMode = 0
+            }
+            updateSwitches()
+            applyTheme()
+        }
+
+        binding.switchWeatherMode.setOnCheckedChangeListener { _, isChecked ->
+            if (_binding == null) return@setOnCheckedChangeListener
+            if (isChecked) {
+                disableAll()
+                SharedPreferencesManager.weatherMode = 1
+            } else {
+                SharedPreferencesManager.weatherMode = 0
+            }
+            updateSwitches()
+            applyTheme()
+        }
     }
 
     private fun disableAll() {
@@ -112,6 +136,8 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
         SharedPreferencesManager.noGravity = 0
         SharedPreferencesManager.bluePrint = 0
         SharedPreferencesManager.pacManMode = 0
+        SharedPreferencesManager.zenMode = 0
+        SharedPreferencesManager.weatherMode = 0
     }
 
     private fun updateSwitches() {
@@ -120,6 +146,8 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.switchNoGravityMode.isChecked = SharedPreferencesManager.noGravity == 1
             it.switchBluePrintMode.isChecked = SharedPreferencesManager.bluePrint == 1
             it.switchPacManMode.isChecked = SharedPreferencesManager.pacManMode == 1
+            it.switchZenMode.isChecked = SharedPreferencesManager.zenMode == 1
+            it.switchWeatherMode.isChecked = SharedPreferencesManager.weatherMode == 1
         }
     }
 
@@ -140,12 +168,14 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.modeCard.setCardBackgroundColor(bgColor)
             it.modeCard.strokeColor = mainColor
 
-            val textViews = listOf(it.lblGlitch, it.lblNoGravity, it.lblBluePrint, it.lblPacMan)
+            val textViews = listOf(it.lblGlitch, it.lblNoGravity, it.lblBluePrint, it.lblPacMan,
+                it.lblZen, it.lblWeather)
             textViews.forEach { tv -> tv.setTextColor(mainColor) }
 
             val switches = listOf(
                 it.switchGlitchMode, it.switchNoGravityMode,
-                it.switchBluePrintMode, it.switchPacManMode
+                it.switchBluePrintMode, it.switchPacManMode,
+                it.switchZenMode, it.switchWeatherMode
             )
 
             switches.forEach { sw ->
@@ -161,6 +191,8 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.switchNoGravityMode.setOnCheckedChangeListener(null)
             it.switchBluePrintMode.setOnCheckedChangeListener(null)
             it.switchPacManMode.setOnCheckedChangeListener(null)
+            it.switchZenMode.setOnCheckedChangeListener(null)
+            it.switchWeatherMode.setOnCheckedChangeListener(null)
         }
         super.onDestroyView()
     }

@@ -51,4 +51,12 @@ object SharedPreferencesManager {
     var pacManMode: Int
         get() = sharedPreferences.getInt(AppUtils.PAC_MAN_MODE, 0)
         set(value) = sharedPreferences.edit { putInt(AppUtils.PAC_MAN_MODE, value) }
+
+    var zenMode: Int
+        get() = sharedPreferences.getInt(AppUtils.ZEN_MODE, 0)
+        set(value) = sharedPreferences.edit { putInt(AppUtils.ZEN_MODE, value) }
+
+    var weatherMode: Int
+        get() = sharedPreferences.getInt(AppUtils.WEATHER_MODE, 0)
+        set(value) = sharedPreferences.edit { putInt(AppUtils.WEATHER_MODE, value) }
 }

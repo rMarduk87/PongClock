@@ -51,4 +51,6 @@
     <string name="feedback_email_subject_default">[PongClock] Suggerimento / Feedback</string>
     <string name="feedback_no_email_app">Nessuna app email trovata sul dispositivo</string>
     <string name="email">riccardo.pezzolati@gmail.com</string>
+    <string name="zen_mode">Modalità Zen</string>
+    <string name="weather_mode">Modalità Meteo</string>
 </resources>

@@ -51,4 +51,6 @@
     <string name="feedback_email_subject_default">[PongClock] 機能提案 / フィードバック</string>
     <string name="feedback_no_email_app">メールアプリが見つかりません</string>
     <string name="email">riccardo.pezzolati@gmail.com</string>
+    <string name="zen_mode">Zenモード</string>
+    <string name="weather_mode">天気モード</string>
 </resources>
