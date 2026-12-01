@@ -97,6 +97,7 @@ class PongTimeView @JvmOverloads constructor(
         private var isFuturistic = false
         private var isGlitch = false
         private var isNoGravity = false
+        private var isBlueprint = false
         private var glitchTimer = 0
 
         private var holiday: Any? = null
@@ -113,7 +114,7 @@ class PongTimeView @JvmOverloads constructor(
         private val trailY = FloatArray(8)
         private var trailSize = 0
 
-        private var crtBarY = -100f // Barra scorrevole CRT per Glitch mode
+        private var crtBarY = -100f
 
         // --- OGGETTI GRAFICI OTTIMIZZATI ---
         private val dashedLinePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -126,21 +127,48 @@ class PongTimeView @JvmOverloads constructor(
         private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         private val scanlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(60, 0, 0, 0)
+            color = colorCompat(R.color.scanline)
             strokeWidth = 4f
         }
         private val ghostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = 100 }
 
+        // Elementi Blueprint
+        private val blueprintGridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorCompat(R.color.blueprint_grid)
+            strokeWidth = 1f
+        }
+        private val blueprintGridMajorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorCompat(R.color.blueprint_grid_major)
+            strokeWidth = 2f
+        }
+        private val blueprintVectorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorCompat(R.color.blueprint_vector)
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+        }
+        private val blueprintPredictionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorCompat(R.color.blueprint_prediction)
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+            pathEffect = DashPathEffect(floatArrayOf(15f, 15f), 0f)
+        }
+        private val blueprintTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colorCompat(R.color.blueprint_text)
+            typeface = Typeface.MONOSPACE
+            textSize = 24f
+        }
+        private val blueprintPath = Path()
+
         // Elementi Glitch Pre-Allocati
         private val glitchCyanPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.CYAN
+            color = colorCompat(R.color.cyan)
             style = Paint.Style.STROKE
             strokeWidth = LINE_WIDTH.toFloat()
             strokeCap = Paint.Cap.SQUARE
             alpha = 150
         }
         private val glitchMagentaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.MAGENTA
+            color = colorCompat(R.color.magenta)
             style = Paint.Style.STROKE
             strokeWidth = LINE_WIDTH.toFloat()
             strokeCap = Paint.Cap.SQUARE
@@ -151,29 +179,29 @@ class PongTimeView @JvmOverloads constructor(
         }
 
         // Elementi Buco Nero Pre-Allocati
-        private val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colorCompat(R.color.white) }
         private val planetPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f }
         private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val diskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 14f; alpha = 180 }
-        private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.BLACK }
-        private val photonRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.WHITE; alpha = 150 }
+        private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = colorCompat(R.color.black) }
+        private val photonRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = colorCompat(R.color.photon_ring) }
 
         private val planetRingRect = RectF()
         private val diskRect = RectF()
 
         // Colori Cacheati
-        private var bgColor = Color.BLACK
-        private var mainColor = Color.WHITE
-        private var cWhite = Color.WHITE
-        private var cMatrix = Color.GREEN
-        private var cNeonPink = Color.MAGENTA
-        private var cModernCyan = Color.CYAN
-        private var cBrickBlue = Color.BLUE
-        private var cBrickRed = Color.RED
-        private var cAcidPurple = Color.MAGENTA
-        private var cBlackHoleCyan = Color.CYAN
-        private var cNewYearGold = Color.YELLOW
+        private var bgColor = colorCompat(R.color.black)
+        private var mainColor = colorCompat(R.color.white)
+        private var cWhite = colorCompat(R.color.white)
+        private var cMatrix = colorCompat(R.color.green)
+        private var cNeonPink = colorCompat(R.color.magenta)
+        private var cModernCyan = colorCompat(R.color.cyan)
+        private var cBrickBlue = colorCompat(R.color.blue)
+        private var cBrickRed = colorCompat(R.color.red)
+        private var cAcidPurple = colorCompat(R.color.magenta)
+        private var cBlackHoleCyan = colorCompat(R.color.cyan)
+        private var cNewYearGold = colorCompat(R.color.yellow)
         private val cBrickColors = IntArray(5)
 
         private val matrixChars = arrayOf("0", "1")
@@ -231,8 +259,9 @@ class PongTimeView @JvmOverloads constructor(
             isFuturistic = SharedPreferencesManager.futuristic == 1
             isGlitch = SharedPreferencesManager.glitch == 1
             isNoGravity = SharedPreferencesManager.noGravity == 1
+            isBlueprint = SharedPreferencesManager.bluePrint == 1
 
-            isClassic = (SharedPreferencesManager.classic == 1 || (!isMatrix && !isBreakout && !isSeason && !isFuturistic && !isGlitch && !isNoGravity))
+            isClassic = (SharedPreferencesManager.classic == 1 || (!isMatrix && !isBreakout && !isSeason && !isFuturistic && !isGlitch && !isNoGravity && !isBlueprint))
 
             cWhite = colorCompat(R.color.white)
             cMatrix = colorCompat(R.color.matrix)
@@ -277,6 +306,7 @@ class PongTimeView @JvmOverloads constructor(
             gridPaint.color = mainColor
             gridPaint.alpha = if (isClassic) 0 else 20
             numberPaint.color = mainColor
+            numberPaint.strokeWidth = LINE_WIDTH.toFloat()
 
             if (isFuturistic) {
                 linePaint.color = cModernCyan
@@ -294,6 +324,21 @@ class PongTimeView @JvmOverloads constructor(
                 dashedLinePaint.color = colorCompat(R.color.cyberpunk_green)
                 numberPaint.color = colorCompat(R.color.cyberpunk_green)
                 pinkLinePaint.color = colorCompat(R.color.shocking_pink)
+            }
+
+            if (isBlueprint) {
+                bgColor = colorCompat(R.color.blueprint_background)
+                mainColor = colorCompat(R.color.white)
+                linePaint.color = mainColor
+                linePaint.strokeWidth = 2f
+                panelPaint.color = mainColor
+                panelPaint.strokeWidth = 2f
+                panelPaint.style = Paint.Style.STROKE
+                dashedLinePaint.color = mainColor
+                dashedLinePaint.strokeWidth = 2f
+                dashedLinePaint.alpha = 200
+                numberPaint.color = mainColor
+                numberPaint.strokeWidth = 2f
             }
         }
 
@@ -319,6 +364,9 @@ class PongTimeView @JvmOverloads constructor(
             panelXPos = (w * 0.05f).coerceAtMost(50f)
             panelLength = (h * 0.1f).coerceAtMost(100f)
 
+            // Adatta la dimensione del testo HUD in base all'altezza dello schermo
+            blueprintTextPaint.textSize = (h * 0.02f).coerceIn(16f, 32f)
+
             goalHeightPx = context.resources.displayMetrics.density * 180f
             ballSpeed = w * 0.4f
             panelSpeed = h * 0.35f
@@ -334,7 +382,12 @@ class PongTimeView @JvmOverloads constructor(
             }
 
             planets.clear()
-            val pColors = intArrayOf(Color.parseColor("#E08E36"), Color.parseColor("#4285F4"), Color.parseColor("#9C27B0"), Color.parseColor("#00BCD4"))
+            val pColors = intArrayOf(
+                colorCompat(R.color.planet_orange),
+                colorCompat(R.color.planet_blue),
+                colorCompat(R.color.planet_purple),
+                colorCompat(R.color.planet_cyan)
+            )
             for(i in 0 until 4) {
                 planets.add(Planet(
                     Random.nextFloat() * w,
@@ -351,7 +404,7 @@ class PongTimeView @JvmOverloads constructor(
             val bhRadius = 45f
             haloPaint.shader = RadialGradient(
                 cx, cy, bhRadius * 2.8f,
-                intArrayOf(Color.TRANSPARENT, cAcidPurple, cBlackHoleCyan, Color.TRANSPARENT),
+                intArrayOf(colorCompat(R.color.transparent), cAcidPurple, cBlackHoleCyan, colorCompat(R.color.transparent)),
                 floatArrayOf(0f, 0.4f, 0.7f, 1f),
                 Shader.TileMode.CLAMP
             )
@@ -415,6 +468,7 @@ class PongTimeView @JvmOverloads constructor(
             }
 
             if (isNoGravity) {
+                // (Codice NoGravity non modificato...)
                 stars.forEach { s ->
                     s.x -= s.speed
                     if (s.x < 0) {
@@ -545,8 +599,7 @@ class PongTimeView @JvmOverloads constructor(
             if (isGlitch) {
                 glitchTimer = Random.nextInt(8, 16)
                 for (i in 0..8) {
-                    // Type 5 per le nuove particelle glitch (linee distorte)
-                    particles.add(FxParticle(x, y, (Random.nextFloat() - 0.5f) * 16f, (Random.nextFloat() - 0.5f) * 6f, 1f, 1f, 5, "", if(Random.nextBoolean()) Color.CYAN else Color.MAGENTA))
+                    particles.add(FxParticle(x, y, (Random.nextFloat() - 0.5f) * 16f, (Random.nextFloat() - 0.5f) * 6f, 1f, 1f, 5, "", if(Random.nextBoolean()) colorCompat(R.color.cyan) else colorCompat(R.color.magenta)))
                 }
             }
             if (holiday.toString().contains("NewYear")) {
@@ -576,7 +629,7 @@ class PongTimeView @JvmOverloads constructor(
                 val p = iter.next()
                 p.x += p.dx; p.y += p.dy
                 if (p.type == 3) { p.dy += 0.2f; p.life -= 0.03f }
-                if (p.type == 5) { p.life -= 0.05f } // decadimento rapido particelle glitch
+                if (p.type == 5) { p.life -= 0.05f }
                 if (p.y < -100 || p.y > canvasHeight + 100 || p.life <= 0) iter.remove()
             }
         }
@@ -627,7 +680,8 @@ class PongTimeView @JvmOverloads constructor(
 
             try {
                 if (isNoGravity) {
-                    canvas.drawColor(Color.BLACK)
+                    // (Codice draw NoGravity non modificato...)
+                    canvas.drawColor(colorCompat(R.color.black))
                     stars.forEach { s ->
                         starPaint.alpha = s.alpha
                         canvas.drawCircle(s.x, s.y, s.size, starPaint)
@@ -636,33 +690,28 @@ class PongTimeView @JvmOverloads constructor(
                     planets.forEach { p ->
                         planetPaint.color = p.color
                         canvas.drawCircle(p.x, p.y, p.size, planetPaint)
-
-                        planetPaint.color = Color.argb(100, 0, 0, 0)
+                        planetPaint.color = colorCompat(R.color.planet_shadow)
                         planetRingRect.set(p.x - p.size, p.y - p.size, p.x + p.size, p.y + p.size)
                         canvas.drawArc(planetRingRect, 90f, 180f, false, planetPaint)
 
                         if (p.hasRing) {
-                            ringPaint.color = Color.argb(150, 200, 200, 200)
+                            ringPaint.color = colorCompat(R.color.planet_ring)
                             planetRingRect.set(p.x - p.size * 1.8f, p.y - p.size * 0.4f, p.x + p.size * 1.8f, p.y + p.size * 0.4f)
                             canvas.drawOval(planetRingRect, ringPaint)
                         }
                     }
-
                     val cx = canvasWidth2.toFloat()
                     val cy = canvasHeight2.toFloat()
                     val bhRadius = 45f
 
                     canvas.drawCircle(cx, cy, bhRadius * 2.8f, haloPaint)
-
                     diskPaint.strokeWidth = 14f
                     diskPaint.color = cNewYearGold
                     diskPaint.alpha = 180
                     canvas.drawOval(diskRect, diskPaint)
-
                     diskPaint.strokeWidth = 4f
-                    diskPaint.color = Color.WHITE
+                    diskPaint.color = colorCompat(R.color.white)
                     canvas.drawOval(diskRect, diskPaint)
-
                     canvas.drawCircle(cx, cy, bhRadius, corePaint)
                     canvas.drawCircle(cx, cy, bhRadius, photonRingPaint)
 
@@ -671,21 +720,24 @@ class PongTimeView @JvmOverloads constructor(
                 }
 
                 if (!isClassic && !isBreakout) {
-                    val step = 100
-                    for (x in 0..canvasWidth step step) canvas.drawLine(x.toFloat(), 0f, x.toFloat(), canvasHeight.toFloat(), gridPaint)
-                    for (y in 0..canvasHeight step step) canvas.drawLine(0f, y.toFloat(), canvasWidth.toFloat(), y.toFloat(), gridPaint)
+                    val step = if (isBlueprint) 50 else 100
+                    for (x in 0..canvasWidth step step) {
+                        val activeGridPaint = if (isBlueprint && (x % (step * 4) == 0)) blueprintGridMajorPaint else if (isBlueprint) blueprintGridPaint else gridPaint
+                        canvas.drawLine(x.toFloat(), 0f, x.toFloat(), canvasHeight.toFloat(), activeGridPaint)
+                    }
+                    for (y in 0..canvasHeight step step) {
+                        val activeGridPaint = if (isBlueprint && (y % (step * 4) == 0)) blueprintGridMajorPaint else if (isBlueprint) blueprintGridPaint else gridPaint
+                        canvas.drawLine(0f, y.toFloat(), canvasWidth.toFloat(), y.toFloat(), activeGridPaint)
+                    }
                 }
 
                 if (isGlitch) {
-                    // CRT Scan bar scorrevole
-                    glitchBlockPaint.color = Color.argb(20, 255, 255, 255)
+                    glitchBlockPaint.color = colorCompat(R.color.glitch_block)
                     canvas.drawRect(0f, crtBarY, canvasWidth.toFloat(), crtBarY + 40f, glitchBlockPaint)
-
-                    // Digital Tearing visivo durante il glitch
                     if (isGlitchSpike) {
                         val blockCount = Random.nextInt(3, 8)
                         for (i in 0 until blockCount) {
-                            glitchBlockPaint.color = if (Random.nextBoolean()) Color.CYAN else Color.MAGENTA
+                            glitchBlockPaint.color = if (Random.nextBoolean()) colorCompat(R.color.cyan) else colorCompat(R.color.magenta)
                             glitchBlockPaint.alpha = Random.nextInt(40, 100)
                             val rx = Random.nextFloat() * canvasWidth
                             val ry = Random.nextFloat() * canvasHeight
@@ -702,7 +754,7 @@ class PongTimeView @JvmOverloads constructor(
                         2 -> { particlePaint.color = cMatrix; particlePaint.textSize = 30f; canvas.drawText(p.extra, p.x, p.y, particlePaint) }
                         3 -> { particlePaint.color = p.color; particlePaint.alpha = (p.life * 255).toInt().coerceIn(0, 255); canvas.drawCircle(p.x, p.y, 5f, particlePaint) }
                         4 -> { emojiPaint.textSize = 60f; emojiPaint.alpha = 150; canvas.drawText(p.extra, p.x, p.y, emojiPaint) }
-                        5 -> { // Particella glitch frammentata
+                        5 -> {
                             particlePaint.color = p.color
                             particlePaint.alpha = (p.life * 255).toInt().coerceIn(0, 255)
                             val w = Random.nextFloat() * 15f + 5f
@@ -728,16 +780,104 @@ class PongTimeView @JvmOverloads constructor(
                         canvas.drawLine(0f, playFieldY1.toFloat(), canvasWidth.toFloat(), playFieldY1.toFloat(), linePaint)
                         canvas.drawLine(0f, playFieldY2.toFloat(), canvasWidth.toFloat(), playFieldY2.toFloat(), linePaint)
                     }
-
-                    if (holiday.toString().contains("WorldCup2026")) {
-                        val pitchPaint = Paint(linePaint).apply { style = Paint.Style.STROKE; strokeWidth = 4f; alpha = 100 }
-                        canvas.drawCircle(canvasWidth2.toFloat(), canvasHeight2.toFloat(), canvasHeight * 0.15f, pitchPaint)
-                    }
                 }
 
                 canvas.drawLine(canvasWidth2.toFloat(), 0f, canvasWidth2.toFloat(), canvasHeight.toFloat(), dashedLinePaint)
 
-                if (isClassic) {
+                // Renderizzazione tracciati per modalità dinamiche
+                if (!isClassic && !isBreakout) {
+                    if (isBlueprint && trailSize > 1) {
+                        blueprintPath.reset()
+                        blueprintPath.moveTo(b.x, b.y)
+                        for (index in 0 until trailSize) {
+                            blueprintPath.lineTo(trailX[index], trailY[index])
+                        }
+                        canvas.drawPath(blueprintPath, blueprintVectorPaint)
+                    } else if (isFuturistic) {
+                        for (index in 0 until trailSize) {
+                            panelPaint.color = if (index < 3) cNeonPink else cModernCyan
+                            panelPaint.alpha = 255 - (index * 30)
+                            canvas.drawRect(trailX[index] - 8, trailY[index] - 8, trailX[index] + 8, trailY[index] + 8, panelPaint)
+                        }
+                        panelPaint.color = cModernCyan
+                    } else if (!isBlueprint) {
+                        for (index in 0 until trailSize) {
+                            panelPaint.alpha = 255 - (index * 30)
+                            canvas.drawCircle(trailX[index], trailY[index], 10f - (index * 0.8f), panelPaint)
+                        }
+                    }
+                    panelPaint.alpha = 255
+                }
+
+                if (isBlueprint) {
+                    // Cartigli / Technical Overlay negli angoli
+                    val padding = 30f
+                    canvas.drawText(context.getString(R.string.blueprint_system_mode), padding, padding + blueprintTextPaint.textSize, blueprintTextPaint)
+                    canvas.drawText(context.getString(R.string.blueprint_project_scale), padding, canvasHeight - padding, blueprintTextPaint)
+
+                    val rightAlignText = context.getString(R.string.blueprint_engine_status)
+                    val textWidth = blueprintTextPaint.measureText(rightAlignText)
+                    canvas.drawText(rightAlignText, canvasWidth - textWidth - padding, canvasHeight - padding, blueprintTextPaint)
+
+                    // Assi di traslazione racchette per effetto "tecnico"
+                    canvas.drawLine(lp.x.toFloat(), 0f, lp.x.toFloat(), canvasHeight.toFloat(), blueprintGridPaint)
+                    canvas.drawLine(rp.x.toFloat(), 0f, rp.x.toFloat(), canvasHeight.toFloat(), blueprintGridPaint)
+
+                    // Telemetria (HUD) ancorata alla racchetta sinistra (Player 1/AI)
+                    canvas.drawText(context.getString(R.string.blueprint_y_distance, abs(canvasHeight2 - lp.y)), lp.x + 15f, lp.y.toFloat(), blueprintTextPaint)
+
+                    // CPU Trajectory Raycasting (Predizione 3 Rimbalzi)
+                    var pX = b.x
+                    var pY = b.y
+                    var pDir = b.direction
+                    var bounces = 0
+                    blueprintPath.reset()
+                    blueprintPath.moveTo(pX, pY)
+
+                    while (bounces < 3) {
+                        val pCos = cos(pDir.toDouble()).toFloat()
+                        val pSin = sin(pDir.toDouble()).toFloat()
+
+                        var distToX = Float.MAX_VALUE
+                        var nextX = pX
+                        if (pCos > 0.0001f) {
+                            distToX = (playFieldX2 - pX) / pCos
+                            nextX = playFieldX2.toFloat()
+                        } else if (pCos < -0.0001f) {
+                            distToX = (playFieldX1 - pX) / pCos
+                            nextX = playFieldX1.toFloat()
+                        }
+
+                        var distToY = Float.MAX_VALUE
+                        var nextY = pY
+                        if (pSin > 0.0001f) {
+                            distToY = (playFieldY2 - pY) / pSin
+                            nextY = playFieldY2.toFloat()
+                        } else if (pSin < -0.0001f) {
+                            distToY = (playFieldY1 - pY) / pSin
+                            nextY = playFieldY1.toFloat()
+                        }
+
+                        if (distToX < distToY) {
+                            pY += distToX * pSin
+                            pX = nextX
+                            pDir = (Math.PI.toFloat() - pDir)
+                            bounces++
+                        } else {
+                            pX += distToY * pCos
+                            pY = nextY
+                            pDir = -pDir
+                            bounces++
+                        }
+                        blueprintPath.lineTo(pX, pY)
+
+                        // Disegna un marker (nodo vettoriale) sul punto di impatto stimato
+                        canvas.drawCircle(pX, pY, 4f, blueprintVectorPaint)
+                    }
+                    canvas.drawPath(blueprintPath, blueprintPredictionPaint)
+                }
+
+                if (isClassic || isBlueprint) {
                     canvas.drawLine(lp.x.toFloat(), lp.y - panelLength, lp.x.toFloat(), lp.y + panelLength, panelPaint)
                     canvas.drawLine(rp.x.toFloat(), rp.y - panelLength, rp.x.toFloat(), rp.y + panelLength, panelPaint)
                 } else if (isBreakout) {
@@ -755,23 +895,6 @@ class PongTimeView @JvmOverloads constructor(
                 } else {
                     canvas.drawRoundRect(RectF(lp.x - 8f, lp.y - panelLength * 1.2f, lp.x + 8f, lp.y + panelLength * 1.2f), 8f, 8f, panelPaint)
                     canvas.drawRoundRect(RectF(rp.x - 8f, rp.y - panelLength * 1.2f, rp.x + 8f, rp.y + panelLength * 1.2f), 8f, 8f, panelPaint)
-                }
-
-                if (!isClassic && !isBreakout) {
-                    if (isFuturistic) {
-                        for (index in 0 until trailSize) {
-                            panelPaint.color = if (index < 3) cNeonPink else cModernCyan
-                            panelPaint.alpha = 255 - (index * 30)
-                            canvas.drawRect(trailX[index] - 8, trailY[index] - 8, trailX[index] + 8, trailY[index] + 8, panelPaint)
-                        }
-                        panelPaint.color = cModernCyan
-                    } else {
-                        for (index in 0 until trailSize) {
-                            panelPaint.alpha = 255 - (index * 30)
-                            canvas.drawCircle(trailX[index], trailY[index], 10f - (index * 0.8f), panelPaint)
-                        }
-                    }
-                    panelPaint.alpha = 255
                 }
 
                 val prevAlpha = panelPaint.alpha
@@ -803,6 +926,20 @@ class PongTimeView @JvmOverloads constructor(
                         canvas.drawRect(b.x - 10, b.y - 10, b.x + 10, b.y + 10, panelPaint)
                         panelPaint.color = cModernCyan
                     }
+                    isBlueprint -> {
+                        // Disegna il mirino (Crosshair vettoriale) anzichè la pallina solida
+                        val crossSize = 20f
+                        canvas.drawLine(b.x - crossSize, b.y, b.x + crossSize, b.y, blueprintVectorPaint)
+                        canvas.drawLine(b.x, b.y - crossSize, b.x, b.y + crossSize, blueprintVectorPaint)
+
+                        // HUD Ball (Testo flottante con coordinate e angolo)
+                        val txtX = b.x + 15f
+                        val txtY = b.y - 15f
+                        val lineH = blueprintTextPaint.textSize
+                        val angleDeg = ((b.direction * 180) / Math.PI).toInt()
+                        canvas.drawText(context.getString(R.string.blueprint_coordinates, b.x.toInt(), b.y.toInt()), txtX, txtY, blueprintTextPaint)
+                        canvas.drawText(context.getString(R.string.blueprint_angle, angleDeg), txtX, txtY + lineH, blueprintTextPaint)
+                    }
                     isClassic || isMatrix -> canvas.drawRect(b.x - 8, b.y - 8, b.x + 8, b.y + 8, panelPaint)
                     else -> canvas.drawCircle(b.x, b.y, 12f, panelPaint)
                 }
@@ -833,7 +970,6 @@ class PongTimeView @JvmOverloads constructor(
             }
         }
 
-        // Modificata per supportare l'aberrazione cromatica
         private fun drawNum(canvas: Canvas, x: Int, n: Int, isGlitchSpike: Boolean = false) {
             canvas.withSave {
                 val numHeight = LH * numberScale
@@ -907,12 +1043,13 @@ class PongTimeView @JvmOverloads constructor(
         val isFuturistic = SharedPreferencesManager.futuristic == 1
         val isGlitch = SharedPreferencesManager.glitch == 1
         val isNoGravity = SharedPreferencesManager.noGravity == 1
+        val isBlueprint = SharedPreferencesManager.bluePrint == 1
 
         val isClassic = SharedPreferencesManager.classic == 1 || (!isMatrix &&
-                !isSeason && !isBreakout && !isFuturistic && !isGlitch && !isNoGravity)
+                !isSeason && !isBreakout && !isFuturistic && !isGlitch && !isNoGravity && !isBlueprint)
 
         var color = colorCompat(R.color.white)
-        if (isClassic) color = colorCompat(R.color.white)
+        if (isClassic || isBlueprint) color = colorCompat(R.color.white)
         else if (isMatrix) color = colorCompat(R.color.matrix)
         else if (isSeason) color = colorCompat(AppUtils.getSeason(calendar[Calendar.DAY_OF_YEAR]).toColor())
         else if (isFuturistic) color = colorCompat(R.color.modern_cyan)

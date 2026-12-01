@@ -3,16 +3,15 @@ package rpt.tool.pongclock.ui.settings
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.snackbar.Snackbar
 import rpt.com.base.BaseFragment
 import rpt.com.base.navigation.safeNavController
 import rpt.com.base.navigation.safeNavigate
 import rpt.tool.pongclock.R
 import rpt.tool.pongclock.databinding.FragmentExtraSettingsBinding
 import rpt.tool.pongclock.utils.AppUtils
+import rpt.tool.pongclock.utils.helpers.FeedbackDialogHelper
 import rpt.tool.pongclock.utils.manager.SharedPreferencesManager
 import kotlin.math.max
 
@@ -41,6 +40,16 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             )
         }
 
+        binding.toolbar.inflateMenu(R.menu.menu_settings_topbar)
+        binding.toolbar.setOnMenuItemClickListener { menuItem ->
+            if (menuItem.itemId == R.id.action_send_email) {
+                FeedbackDialogHelper.showFeedbackDialog(requireContext())
+                true
+            } else {
+                false
+            }
+        }
+
         updateSwitches()
         applyTheme()
 
@@ -67,6 +76,30 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             updateSwitches()
             applyTheme()
         }
+
+        binding.switchBluePrintMode.setOnCheckedChangeListener { _, isChecked ->
+            if (_binding == null) return@setOnCheckedChangeListener
+            if (isChecked) {
+                disableAll()
+                SharedPreferencesManager.bluePrint = 1
+            } else {
+                SharedPreferencesManager.bluePrint = 0
+            }
+            updateSwitches()
+            applyTheme()
+        }
+
+        binding.switchPacManMode.setOnCheckedChangeListener { _, isChecked ->
+            if (_binding == null) return@setOnCheckedChangeListener
+            if (isChecked) {
+                disableAll()
+                SharedPreferencesManager.pacManMode = 1
+            } else {
+                SharedPreferencesManager.pacManMode = 0
+            }
+            updateSwitches()
+            applyTheme()
+        }
     }
 
     private fun disableAll() {
@@ -77,12 +110,16 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
         SharedPreferencesManager.breakOut = 0
         SharedPreferencesManager.glitch = 0
         SharedPreferencesManager.noGravity = 0
+        SharedPreferencesManager.bluePrint = 0
+        SharedPreferencesManager.pacManMode = 0
     }
 
     private fun updateSwitches() {
         _binding?.let {
             it.switchGlitchMode.isChecked = SharedPreferencesManager.glitch == 1
             it.switchNoGravityMode.isChecked = SharedPreferencesManager.noGravity == 1
+            it.switchBluePrintMode.isChecked = SharedPreferencesManager.bluePrint == 1
+            it.switchPacManMode.isChecked = SharedPreferencesManager.pacManMode == 1
         }
     }
 
@@ -98,15 +135,17 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.toolbar.setBackgroundColor(bgColor)
             it.toolbar.setTitleTextColor(mainColor)
             it.toolbar.navigationIcon?.setTint(mainColor)
+            it.toolbar.menu.findItem(R.id.action_send_email)?.icon?.setTint(mainColor)
 
             it.modeCard.setCardBackgroundColor(bgColor)
             it.modeCard.strokeColor = mainColor
 
-            val textViews = listOf(it.lblGlitch, it.lblNoGravity)
+            val textViews = listOf(it.lblGlitch, it.lblNoGravity, it.lblBluePrint, it.lblPacMan)
             textViews.forEach { tv -> tv.setTextColor(mainColor) }
 
             val switches = listOf(
-                it.switchGlitchMode, it.switchNoGravityMode
+                it.switchGlitchMode, it.switchNoGravityMode,
+                it.switchBluePrintMode, it.switchPacManMode
             )
 
             switches.forEach { sw ->
@@ -120,6 +159,8 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
         _binding?.let {
             it.switchGlitchMode.setOnCheckedChangeListener(null)
             it.switchNoGravityMode.setOnCheckedChangeListener(null)
+            it.switchBluePrintMode.setOnCheckedChangeListener(null)
+            it.switchPacManMode.setOnCheckedChangeListener(null)
         }
         super.onDestroyView()
     }
