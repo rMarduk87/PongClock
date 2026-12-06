@@ -23,6 +23,9 @@
         <action
             android:id="@+id/action_menuFragment_to_pacManClockFragment"
             app:destination="@id/pacManClockFragment" />
+        <action
+            android:id="@+id/action_menuFragment_to_flipperPongClockFragment"
+            app:destination="@id/flipperPongClockFragment" />
     </fragment>
 
     <fragment
@@ -76,4 +79,9 @@
         android:id="@+id/pacManClockFragment"
         android:name="rpt.tool.pongclock.ui.pacman.PacmanClockFragment"
         android:label="PacmanClockFragment" />
+
+    <fragment
+        android:id="@+id/flipperPongClockFragment"
+        android:name="rpt.tool.pongclock.ui.flipper.FlipperPongClockFragment"
+        android:label="FlipperPongClockFragment" />
 </navigation>

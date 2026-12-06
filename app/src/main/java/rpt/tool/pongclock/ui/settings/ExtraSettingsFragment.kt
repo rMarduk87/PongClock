@@ -113,13 +113,13 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             applyTheme()
         }
 
-        binding.switchWeatherMode.setOnCheckedChangeListener { _, isChecked ->
+        binding.switchFlipperPongMode.setOnCheckedChangeListener { _, isChecked ->
             if (_binding == null) return@setOnCheckedChangeListener
             if (isChecked) {
                 disableAll()
-                SharedPreferencesManager.weatherMode = 1
+                SharedPreferencesManager.flipperPongMode = 1
             } else {
-                SharedPreferencesManager.weatherMode = 0
+                SharedPreferencesManager.flipperPongMode = 0
             }
             updateSwitches()
             applyTheme()
@@ -137,7 +137,7 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
         SharedPreferencesManager.bluePrint = 0
         SharedPreferencesManager.pacManMode = 0
         SharedPreferencesManager.zenMode = 0
-        SharedPreferencesManager.weatherMode = 0
+        SharedPreferencesManager.flipperPongMode = 0
     }
 
     private fun updateSwitches() {
@@ -147,7 +147,7 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.switchBluePrintMode.isChecked = SharedPreferencesManager.bluePrint == 1
             it.switchPacManMode.isChecked = SharedPreferencesManager.pacManMode == 1
             it.switchZenMode.isChecked = SharedPreferencesManager.zenMode == 1
-            it.switchWeatherMode.isChecked = SharedPreferencesManager.weatherMode == 1
+            it.switchFlipperPongMode.isChecked = SharedPreferencesManager.flipperPongMode == 1
         }
     }
 
@@ -169,13 +169,13 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.modeCard.strokeColor = mainColor
 
             val textViews = listOf(it.lblGlitch, it.lblNoGravity, it.lblBluePrint, it.lblPacMan,
-                it.lblZen, it.lblWeather)
+                it.lblZen, it.lblFlipperPong)
             textViews.forEach { tv -> tv.setTextColor(mainColor) }
 
             val switches = listOf(
                 it.switchGlitchMode, it.switchNoGravityMode,
                 it.switchBluePrintMode, it.switchPacManMode,
-                it.switchZenMode, it.switchWeatherMode
+                it.switchZenMode, it.switchFlipperPongMode
             )
 
             switches.forEach { sw ->
@@ -192,7 +192,7 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
             it.switchBluePrintMode.setOnCheckedChangeListener(null)
             it.switchPacManMode.setOnCheckedChangeListener(null)
             it.switchZenMode.setOnCheckedChangeListener(null)
-            it.switchWeatherMode.setOnCheckedChangeListener(null)
+            it.switchFlipperPongMode.setOnCheckedChangeListener(null)
         }
         super.onDestroyView()
     }

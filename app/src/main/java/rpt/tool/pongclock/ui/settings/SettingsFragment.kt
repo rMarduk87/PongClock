@@ -136,7 +136,7 @@ class SettingsFragment :
         SharedPreferencesManager.bluePrint = 0
         SharedPreferencesManager.pacManMode = 0
         SharedPreferencesManager.zenMode = 0
-        SharedPreferencesManager.weatherMode = 0
+        SharedPreferencesManager.flipperPongMode = 0
     }
 
     private fun updateSwitches() {

@@ -191,16 +191,16 @@
                         android:gravity="center_vertical">
 
                         <TextView
-                            android:id="@+id/lbl_weather"
+                            android:id="@+id/lbl_flipper_pong"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/weather_mode"
+                            android:text="@string/flipper_pong_mode"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurfaceVariant"/>
 
                         <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switch_weather_mode"
+                            android:id="@+id/switch_flipper_pong_mode"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 

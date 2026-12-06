@@ -43,6 +43,7 @@ class MenuFragment : BaseFragment<FragmentMenuBinding>(FragmentMenuBinding::infl
                     SharedPreferencesManager.noGravity == 1
 
             val isPacman = SharedPreferencesManager.pacManMode == 1
+            val isWeather = SharedPreferencesManager.flipperPongMode == 1
 
             val action = if (holiday != AppUtils.Companion.Holiday.None) {
                 MenuFragmentDirections.actionMenuFragmentToClockFragment()
@@ -52,6 +53,8 @@ class MenuFragment : BaseFragment<FragmentMenuBinding>(FragmentMenuBinding::infl
                 MenuFragmentDirections.actionMenuFragmentToExtraModeClockFragment()
             } else if(isPacman) {
                 MenuFragmentDirections.actionMenuFragmentToPacManClockFragment()
+            } else if(isWeather){
+                MenuFragmentDirections.actionMenuFragmentToFlipperPongClockFragment()
             }
             else{
                 MenuFragmentDirections.actionMenuFragmentToClockFragment()
