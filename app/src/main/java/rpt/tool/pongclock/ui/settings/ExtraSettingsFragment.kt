@@ -27,7 +27,7 @@ class ExtraSettingsFragment : BaseFragment<FragmentExtraSettingsBinding>(
 
             val left = max(systemBars.left, displayCutout.left)
             val right = max(systemBars.right, displayCutout.right)
-            val top = systemBars.top
+            val top = max(systemBars.top, displayCutout.top)
             val bottom = systemBars.bottom
 
             v.setPadding(left, top, right, bottom)
