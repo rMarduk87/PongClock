@@ -28,7 +28,7 @@ class SettingsFragment :
             
             val left = max(systemBars.left, displayCutout.left)
             val right = max(systemBars.right, displayCutout.right)
-            val top = systemBars.top
+            val top = max(systemBars.top, displayCutout.top)
             val bottom = systemBars.bottom
 
             v.setPadding(left, top, right, bottom)
@@ -135,6 +135,8 @@ class SettingsFragment :
         SharedPreferencesManager.noGravity = 0
         SharedPreferencesManager.bluePrint = 0
         SharedPreferencesManager.pacManMode = 0
+        SharedPreferencesManager.zenMode = 0
+        SharedPreferencesManager.flipperPongMode = 0
     }
 
     private fun updateSwitches() {

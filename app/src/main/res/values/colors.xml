@@ -102,6 +102,24 @@
     <color name="pacman_scared">#2121DE</color>
     <color name="pacman_stem">#FF9900</color>
 
+    <!-- Zen clock -->
+    <color name="zen_night_bg_top">#070B16</color>
+    <color name="zen_night_bg_bottom">#0E172E</color>
+    <color name="zen_night_primary">#8FA8C8</color>
+    <color name="zen_night_secondary">#A6B1E1</color>
+    <color name="zen_dawn_bg_top">#1A1525</color>
+    <color name="zen_dawn_bg_bottom">#2B1F2E</color>
+    <color name="zen_dawn_primary">#F0B7A4</color>
+    <color name="zen_dawn_secondary">#F5D0C5</color>
+    <color name="zen_day_bg_top">#121E24</color>
+    <color name="zen_day_bg_bottom">#1B2C33</color>
+    <color name="zen_day_primary">#A3CED1</color>
+    <color name="zen_day_secondary">#C2E0D6</color>
+    <color name="zen_dusk_bg_top">#1B1426</color>
+    <color name="zen_dusk_bg_bottom">#2A1C30</color>
+    <color name="zen_dusk_primary">#DBA1B8</color>
+    <color name="zen_dusk_secondary">#C3A6D8</color>
+
     <!-- Launcher artwork -->
     <color name="launcher_background">#3DDC84</color>
     <color name="launcher_grid">#33FFFFFF</color>
