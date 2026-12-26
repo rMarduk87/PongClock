@@ -51,4 +51,12 @@ object SharedPreferencesManager {
     var pacManMode: Int
         get() = sharedPreferences.getInt(AppUtils.PAC_MAN_MODE, 0)
         set(value) = sharedPreferences.edit { putInt(AppUtils.PAC_MAN_MODE, value) }
+
+    var zenMode: Int
+        get() = sharedPreferences.getInt(AppUtils.ZEN_MODE, 0)
+        set(value) = sharedPreferences.edit { putInt(AppUtils.ZEN_MODE, value) }
+
+    var flipperPongMode: Int
+        get() = sharedPreferences.getInt(AppUtils.FLIP_PONG_MODE, 0)
+        set(value) = sharedPreferences.edit { putInt(AppUtils.FLIP_PONG_MODE, value) }
 }
